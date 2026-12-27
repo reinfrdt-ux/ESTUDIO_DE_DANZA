@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Estudio de Danzas Aldana Figueroa - Inscripción 2027 - Danza, Urbano y Adultos en San Fernando y Virreyes">
+    <meta name="keywords" content="danza, estudio, Aldana Figueroa, jazz, urbano, kpop, tango, bachata, San Fernando, Virreyes">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="css/barranav.css">
+    <title>Estudio A Figueroa</title>
+
+    <!-- PARA QUE FUNCIONE COMO APP -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#e610cd">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Danzas Aldana">
+    <link rel="apple-touch-icon" href="img/icon-192.png">
+</head>
+<body>
+
+<!-- PANTALLA DE CARGA (solo la primera vez por sesión) -->
+<div id="pantalla-carga">
+  <img src="img/carga.gif" alt="Cargando Estudio Aldana Figueroa">
+</div>
+<script>
+  if (sessionStorage.getItem('introVista') === '1') {
+    document.getElementById('pantalla-carga').style.display = 'none';
+  }
+</script>
+
+<header>
+  <nav id="navbar">
+    <div class="container">
+      <h1><a href="index.html"><img src="img/logodanzas.png" alt="Estudio Aldana Figueroa" class="logo-img"> Estudio de Danzas Aldana Figueroa</a></h1>
+      <ul class="logo">
+        <li><button id="btn-instalar-nav" type="button" style="background:#fff; color:#e610cd; border:none; padding:10px 18px; font-size:1.1rem; font-weight:900; border-radius:50px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.3); white-space:nowrap;">📲 DESCARGAR APP</button></li>
+        <li><a class="current" href="index.html">Inicio</a></li>
+        <li><a href="actividades.html">Actividades</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<!-- REPRODUCTOR PERSISTENTE (no se reinicia al cambiar de sección) -->
+<audio id="musica" loop preload="auto">
+  <source src="img/tuaudio.mp3" type="audio/mpeg">
+</audio>
+<button id="btn-musica" type="button" aria-label="Música">🎵</button>
+
+<!-- CONTENIDO CAMBIANTE -->
+<div id="contenido-dinamico">
+  <section id="showcase">
+    <video class="showcase-video" autoplay muted loop playsinline>
+      <source src="img/prueba1.mp4" type="video/mp4">
+    </video>
+    <div class="container">
+      <div class="showcase-content">
+        <h2>INSCRIPCIÓN <span class="anio-2027">2027</span></h2>
+        <p><span class="text-primary">NIÑOS ADOLESCENTES Y ADULTOS. cupos para todos en nuestras dos sucursales , anotate ahora ,te esperamos!</span></p>
+        <a href="actividades.html" class="btn">Todas las Disciplinas</a>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="home-info">
+      <div class="info-img"></div>
+      <div class="info-content">
+        <h2><span class="text-primary2">Nuestra </span>Escuela</h2>
+        <p>Mi nombre es Aldana Figueroa soy profesora de Danzas .
+        Soy de San Fernando.. tuve el gusto d este 2024 , abrir mi propio estudio de danza.
+        en este espacio queremos brindarles las mejores clases , con contenidos didácticos y divertidas. te esperamos!!.</p>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="box bg-gray">
+        <i class="fa-solid fa-music fa-3x"></i>
+        <h3>Danza</h3>
+        <p>Iniciación a la danza (desde 2 años), Danza y juego (desde 4 años), Jazz infantil y juvenil, Clásica infantil y juvenil, Comedia musical infantil, Danzas árabes y juvenil, Jazz contemporáneo.</p>
+      </div>
+
+      <div class="box bg-ligth">
+        <i class="fa-solid fa-bolt fa-3x"></i>
+        <h3>Urbano</h3>
+        <p>Urbano kids (desde 3 años), Urbano infantil - adulto, Reggaetón infantil, pre juvenil y juvenil, Femme, Heels, Kpop, Bachata, Tango.</p>
+      </div>
+
+      <div class="box bg-primary">
+        <i class="fa-solid fa-heart fa-3x"></i>
+        <h3>Adultos</h3>
+        <p>Funcional, Bachata, Tango, Árabe, Urbano, Teatro, Acro Bungee, Yoga, Ritmos Latinos.</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="textocontador"> Bienvenido! eres el visitante :
+    <span id="sfcfn6ynb54c68srysepf53un4jgaq3mkr1"></span>
+  </p>
+</div>
+
+<script type="text/javascript" src="https://counter1.optistats.ovh/private/counter.js?c=fn6ynb54c68srysepf53un4jgaq3mkr1&down=async" async></script>
+
+<!-- Scripts de Actividades cargados una sola vez -->
+<script src="diccionario.js"></script>
+<script src="actividades.js"></script>
+
+<style>
+#btn-musica {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: #FE05F6;
+  color: white;
+  font-size: 24px;
+  border: 2px solid white;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  cursor: pointer;
+  z-index: 9998;
+}
+
+#pantalla-carga {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #FE05F6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition: opacity 0.4s ease;
+}
+#pantalla-carga img {
+  width: 85%;
+  max-width: 400px;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+</style>
+
+<script>
+// Música persistente
+const audio = document.getElementById('musica');
+const btnMusica = document.getElementById('btn-musica');
+let sonando = false;
+
+function actualizarBotonMusica() {
+  if (btnMusica) btnMusica.textContent = sonando ? '⏸️' : '🎵';
+}
+
+function prenderMusica() {
+  if (!audio || sessionStorage.getItem('musicaPausada') === '1') return;
+  audio.play().then(() => {
+    sonando = true;
+    actualizarBotonMusica();
+  }).catch(() => {});
+}
+
+btnMusica?.addEventListener('click', () => {
+  if (!audio) return;
+  if (!sonando) {
+    sessionStorage.setItem('musicaPausada', '0');
+    prenderMusica();
+  } else {
+    audio.pause();
+    sonando = false;
+    sessionStorage.setItem('musicaPausada', '1');
+    actualizarBotonMusica();
+  }
+});
+
+prenderMusica();
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.id === 'btn-musica') return;
+  if (!sonando && audio.paused) prenderMusica();
+}, { once: true });
+
+// Navegación sin recargar (mantiene el audio sin resetearse)
+const contenedorDinamico = document.getElementById('contenido-dinamico');
+const inicioHTML = contenedorDinamico ? contenedorDinamico.innerHTML : '';
+
+function marcarLinkActivo(ruta) {
+  document.querySelectorAll('#navbar ul li a').forEach((a) => {
+    const href = a.getAttribute('href');
+    a.classList.toggle('current', href === ruta || (ruta === '' && href === 'index.html'));
+  });
+}
+
+async function cargarSeccion(ruta, agregarHistorial = true) {
+  const destino = ruta === '' || ruta === 'index.html' ? 'index.html' : ruta;
+  marcarLinkActivo(destino);
+
+  if (destino === 'index.html' && inicioHTML) {
+    contenedorDinamico.innerHTML = inicioHTML;
+    if (agregarHistorial) history.pushState({ ruta: 'index.html' }, '', 'index.html');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return;
+  }
+
+  try {
+    const resp = await fetch(destino, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('Error HTTP');
+    const html = await resp.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const nuevo =
+      doc.querySelector('#contenido-dinamico') ||
+      doc.querySelector('.seccion-actividades') ||
+      doc.querySelector('main');
+
+    if (nuevo) {
+      contenedorDinamico.innerHTML = nuevo.outerHTML;
+
+      // Re-dibuja las cajitas cada vez que se entra a Actividades
+      if (destino === 'actividades.html' && typeof window.renderizarActividades === 'function') {
+        window.renderizarActividades();
+      }
+
+      if (agregarHistorial) history.pushState({ ruta: destino }, '', destino);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else {
+      window.location.href = destino;
+    }
+  } catch {
+    window.location.href = destino;
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href]');
+  if (!link || !contenedorDinamico) return;
+  const href = link.getAttribute('href');
+  if (!href || href.startsWith('http') || href.startsWith('#') || href.startsWith('mailto:')) return;
+  if (!href.endsWith('.html')) return;
+
+  e.preventDefault();
+  cargarSeccion(href, true);
+});
+
+window.addEventListener('popstate', (e) => {
+  const ruta = e.state?.ruta || location.pathname.split('/').pop() || 'index.html';
+  cargarSeccion(ruta, false);
+});
+
+// Botón instalar PWA
+let eventoInstalar = null;
+const botonNav = document.getElementById('btn-instalar-nav');
+
+if (window.matchMedia('(display-mode: standalone)').matches && botonNav) {
+  botonNav.style.display = 'none';
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  eventoInstalar = e;
+  if (botonNav) botonNav.style.display = 'inline-block';
+});
+
+botonNav?.addEventListener('click', async () => {
+  if (eventoInstalar) {
+    eventoInstalar.prompt();
+    const eleccion = await eventoInstalar.userChoice;
+    if (eleccion.outcome === 'accepted') botonNav.style.display = 'none';
+    eventoInstalar = null;
+  } else {
+    alert("Tocá los 3 puntitos de arriba a la derecha y elegí 'Agregar a pantalla principal' o 'Instalar app'");
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  if (botonNav) botonNav.style.display = 'none';
+});
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log('SW ok'))
+      .catch(e => console.log('SW error', e));
+  });
+}
+
+// Intro solo la primera vez
+window.addEventListener('load', () => {
+  const carga = document.getElementById('pantalla-carga');
+  if (!carga || sessionStorage.getItem('introVista') === '1') return;
+
+  sessionStorage.setItem('introVista', '1');
+  setTimeout(() => {
+    carga.style.opacity = '0';
+    setTimeout(() => {
+      carga.style.display = 'none';
+    }, 400);
+  }, 2500);
+});
+</script>
+
+</body>
+</html>
+
+ 

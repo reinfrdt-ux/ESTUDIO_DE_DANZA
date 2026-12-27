@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Estudio de Danzas Aldana Figueroa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              DEFAULT: '#e610cd',
+              neon: '#FE05F6',
+              dark: '#9d098c',
+              soft: '#fdf2fc'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass-header {
+      background: linear-gradient(135deg, #18181b 0%, #27272a 55%, #4a044e 100%);
+    }
+    .brand-gradient {
+      background: linear-gradient(135deg, #e610cd 0%, #FE05F6 100%);
+    }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- PANTALLA DE ACCESO CON PIN (PROTECCIÓN PARA GITHUB PAGES) -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/95 backdrop-blur-md p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-fuchsia-200">
+      <div class="brand-gradient p-6 text-center text-white">
+        <div class="w-16 h-16 mx-auto bg-white/20 rounded-2xl flex items-center justify-center mb-3 backdrop-blur-sm">
+          <i class="fa-solid fa-lock text-3xl"></i>
+        </div>
+        <h1 class="text-xl font-black tracking-tight">ADMINISTRACIÓN ESTUDIO</h1>
+        <p class="text-xs font-medium text-fuchsia-100 mt-1">Estudio de Danzas Aldana Figueroa · 2027</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Ingresá tu PIN de acceso</label>
+          <input id="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
+            class="w-full text-center text-2xl font-black tracking-[0.5em] py-3.5 px-4 rounded-2xl border-2 border-slate-200 focus:border-brand focus:outline-none transition">
+          <p id="pin-error" class="text-xs text-rose-600 font-semibold mt-2 hidden text-center">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i> PIN incorrecto. Probá de nuevo.
+          </p>
+        </div>
+        <button id="btn-unlock" type="button"
+          class="w-full brand-gradient hover:opacity-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-fuchsia-500/30 transition active:scale-[0.99]">
+          <i class="fa-solid fa-right-to-bracket mr-2"></i> INGRESAR AL PANEL
+        </button>
+        <div class="flex items-center justify-between pt-2 text-xs text-slate-400">
+          <span>PIN por defecto: <strong class="text-slate-600">2027</strong></span>
+          <a href="index.html" class="text-brand font-bold hover:underline">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Volver a la Web
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST / MENSAJE FLOTANTE (SIN ALERT) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm">
+    <div id="toast-content" class="bg-zinc-900 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-fuchsia-500/40 flex items-center gap-3 text-sm font-medium">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-brand-neon text-lg"></i>
+      <span id="toast-msg">Operación realizada</span>
+    </div>
+  </div>
+
+  <!-- HEADER PRINCIPAL -->
+  <header class="glass-header text-white sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl brand-gradient flex items-center justify-center font-black text-lg shadow-md shrink-0">
+          AF
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-base sm:text-lg leading-tight">Estudio Aldana Figueroa</h1>
+            <span id="badge-modo" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+              Modo Demo
+            </span>
+          </div>
+          <p class="text-xs text-zinc-300">Base: <strong>Escuela de Danzas - Sistema</strong> · San Fernando y Virreyes</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-sync-now" type="button" title="Sincronizar con Google Sheets"
+          class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition">
+          <i id="sync-icon" class="fa-solid fa-rotate"></i>
+          <span class="hidden sm:inline">Sincronizar</span>
+        </button>
+        <button id="btn-open-config" type="button"
+          class="px-3.5 py-2 rounded-xl brand-gradient hover:opacity-95 text-xs font-extrabold flex items-center gap-1.5 shadow-md transition">
+          <i class="fa-solid fa-table"></i>
+          <span>Conectar Sheets</span>
+        </button>
+        <a href="index.html"
+          class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-house"></i>
+          <span class="hidden md:inline">Web</span>
+        </a>
+        <button id="btn-lock" type="button" title="Bloquear panel"
+          class="p-2 rounded-xl bg-zinc-800 hover:bg-rose-600/80 border border-zinc-700 text-xs transition">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS (REFLEJA LAS HOJAS DEL GOOGLE SHEET) -->
+    <nav class="bg-zinc-900/90 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-3 flex overflow-x-auto scrollbar-hide gap-1 py-2">
+        <button data-tab="resumen" class="tab-btn active-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-solid fa-chart-pie"></i> Resumen
+        </button>
+        <button data-tab="forms" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-brands fa-google"></i> Forms Inscripciones
+          <span id="badge-forms-count" class="bg-brand-neon text-zinc-950 text-[11px] font-black px-2 py-0.5 rounded-full">1</span>
+        </button>
+        <button data-tab="alumnos" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-solid fa-users"></i> Alumnos
+        </button>
+        <button data-tab="cursos" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-solid fa-music"></i> Cursos y Clases
+        </button>
+        <button data-tab="inscripciones" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-solid fa-clipboard-check"></i> Inscripciones
+        </button>
+        <button data-tab="pagos" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-solid fa-cash-register"></i> Pagos y Caja
+        </button>
+        <button data-tab="script" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i class="fa-solid fa-code"></i> Script Google
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- ==================== 1. RESUMEN EJECUTIVO ==================== -->
+    <section id="tab-resumen" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">Resumen Ejecutivo 2027</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Indicadores sincronizados con <strong>RESUMEN_EJECUTIVO</strong> y movimientos de caja.</p>
+        </div>
+        <div class="text-xs font-semibold text-slate-500 bg-white px-3.5 py-2 rounded-xl border border-slate-200 self-start">
+          <i class="fa-regular fa-calendar mr-1.5 text-brand"></i> Matrícula 2027: <strong>$35.000</strong> · Recargo post día 10: <strong>+$5.000</strong>
+        </div>
+      </div>
+
+      <!-- TARJETAS KPI -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 uppercase">Alumnos Activos</span>
+            <span class="w-9 h-9 rounded-xl bg-fuchsia-100 text-brand flex items-center justify-center"><i class="fa-solid fa-user-check"></i></span>
+          </div>
+          <p id="kpi-alumnos" class="text-2xl sm:text-3xl font-black text-slate-900">5</p>
+          <p class="text-[11px] text-slate-400 mt-1">de <span id="kpi-alumnos-total">6</span> registrados</p>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 uppercase">Inscripciones</span>
+            <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-id-card"></i></span>
+          </div>
+          <p id="kpi-inscripciones" class="text-2xl sm:text-3xl font-black text-slate-900">5</p>
+          <p class="text-[11px] text-emerald-600 font-semibold mt-1">Activas en clases</p>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 uppercase">Total Cobrado</span>
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></span>
+          </div>
+          <p id="kpi-cobrado" class="text-2xl sm:text-3xl font-black text-emerald-600">$121.500</p>
+          <p class="text-[11px] text-slate-400 mt-1">Ingresos confirmados</p>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 uppercase">Pendiente</span>
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
+          </div>
+          <p id="kpi-pendiente" class="text-2xl sm:text-3xl font-black text-amber-600">$30.000</p>
+          <p class="text-[11px] text-slate-400 mt-1">En fecha de pago</p>
+        </div>
+
+        <div class="col-span-2 lg:col-span-1 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 uppercase">Total Vencido</span>
+            <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+          </div>
+          <p id="kpi-vencido" class="text-2xl sm:text-3xl font-black text-rose-600">$27.000</p>
+          <p class="text-[11px] text-rose-500 font-semibold mt-1">Aplica recargo $5.000</p>
+        </div>
+      </div>
+
+      <!-- DESGLOSE POR MEDIO DE PAGO + ALERTA DE GOOGLE FORMS -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base sm:text-lg text-slate-900">Desglose por Medio de Pago</h3>
+            <span class="text-xs font-bold text-brand bg-brand-soft px-3 py-1 rounded-full">Caja Activa</span>
+          </div>
+          <div id="medios-pago-bars" class="space-y-4">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-zinc-900 to-fuchsia-950 text-white p-5 sm:p-6 rounded-3xl shadow-lg flex flex-col justify-between space-y-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-brand-neon/20 text-fuchsia-200 border border-fuchsia-400/30 mb-3">
+              <i class="fa-brands fa-google"></i> Google Forms en vivo
+            </span>
+            <h3 class="text-lg font-black">Solicitudes de Inscripción</h3>
+            <p class="text-xs text-zinc-300 mt-1">
+              Cuando un alumno completa el formulario online, aparece automáticamente en la hoja <strong>Respuestas de formulario 1</strong> para aprobarlo con un toque.
+            </p>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+            <p class="text-xs text-fuchsia-200 font-semibold">Pendientes de alta:</p>
+            <p id="resumen-forms-pendientes" class="text-3xl font-black mt-0.5">1 solicitud</p>
+          </div>
+          <button type="button" onclick="switchTab('forms')"
+            class="w-full brand-gradient py-3 rounded-2xl font-extrabold text-xs uppercase tracking-wider shadow-lg hover:opacity-95 transition">
+            Revisar Solicitudes <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SOLICITUDES GOOGLE FORMS ==================== -->
+    <section id="tab-forms" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">Respuestas de Google Forms</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Hoja: <strong>Respuestas de formulario 1</strong> · Aprobá para dar de alta en <strong>ALUMNOS</strong> e <strong>INSCRIPCIONES</strong>.</p>
+        </div>
+        <button id="btn-simular-form" type="button"
+          class="px-4 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-2 self-start transition">
+          <i class="fa-solid fa-plus text-brand-neon"></i> Simular nueva respuesta Form
+        </button>
+      </div>
+
+      <div id="lista-forms" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Tarjetas de respuestas de Google Forms -->
+      </div>
+    </section>
+
+    <!-- ==================== 3. ALUMNOS ==================== -->
+    <section id="tab-alumnos" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">Padrón de Alumnos</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Hoja: <strong>ALUMNOS</strong> · Gestión de datos personales y contacto de emergencia.</p>
+        </div>
+        <button id="btn-nuevo-alumno" type="button"
+          class="brand-gradient text-white px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-md self-start transition">
+          <i class="fa-solid fa-user-plus"></i> Nuevo Alumno
+        </button>
+      </div>
+
+      <!-- Filtros -->
+      <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="filtro-alumno-texto" type="text" placeholder="Buscar por nombre, DNI, teléfono o ID (ej. ALU-001)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:border-brand focus:outline-none">
+        </div>
+        <select id="filtro-alumno-estado"
+          class="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none">
+          <option value="TODOS">Todos los estados</option>
+          <option value="Activo">Activos</option>
+          <option value="Inactivo">Inactivos</option>
+        </select>
+      </div>
+
+      <!-- Tabla responsiva -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4">ID</th>
+                <th class="py-3.5 px-4">Nombre Completo</th>
+                <th class="py-3.5 px-4">DNI</th>
+                <th class="py-3.5 px-4">Edad</th>
+                <th class="py-3.5 px-4">Teléfono</th>
+                <th class="py-3.5 px-4">Emergencia</th>
+                <th class="py-3.5 px-4">Alta</th>
+                <th class="py-3.5 px-4">Estado</th>
+                <th class="py-3.5 px-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-alumnos-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. CURSOS Y CLASES ==================== -->
+    <section id="tab-cursos" class="tab-panel hidden space-y-6">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Cursos y Grilla de Clases</h2>
+        <p class="text-xs sm:text-sm text-slate-500">Hojas: <strong>CURSOS</strong> (20 disciplinas) y <strong>CLASES</strong> (horarios, docentes y cupos).</p>
+      </div>
+
+      <!-- Grilla de Clases / Horarios -->
+      <div class="space-y-3">
+        <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-clock text-brand"></i> Clases Activas y Cupos
+        </h3>
+        <div id="grid-clases" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Cards de clases -->
+        </div>
+      </div>
+
+      <!-- Catálogo de 20 Cursos -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-extrabold text-base text-slate-800">Catálogo Completo de Cursos (20 Disciplinas)</h3>
+          <input id="filtro-curso-texto" type="text" placeholder="Filtrar disciplina o categoría..."
+            class="px-4 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-brand focus:outline-none">
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-fuchsia-50 text-brand-dark text-xs uppercase">
+                <th class="py-3 px-4 rounded-l-xl">ID_Curso</th>
+                <th class="py-3 px-4">Disciplina</th>
+                <th class="py-3 px-4">Categoría</th>
+                <th class="py-3 px-4">Cuota Mensual</th>
+                <th class="py-3 px-4 rounded-r-xl">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-cursos-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Filas de 20 cursos -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. INSCRIPCIONES ==================== -->
+    <section id="tab-inscripciones" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">Inscripciones a Clases</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Hoja: <strong>INSCRIPCIONES</strong> · Vinculación de Alumno + Clase + Horario.</p>
+        </div>
+        <button id="btn-nueva-inscripcion" type="button"
+          class="brand-gradient text-white px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-md self-start transition">
+          <i class="fa-solid fa-plus"></i> Nueva Inscripción
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4">ID_Inscripcion</th>
+                <th class="py-3.5 px-4">Alumno</th>
+                <th class="py-3.5 px-4">Clase / Disciplina</th>
+                <th class="py-3.5 px-4">Horario y Sucursal</th>
+                <th class="py-3.5 px-4">Fecha Alta</th>
+                <th class="py-3.5 px-4">Estado</th>
+                <th class="py-3.5 px-4 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-inscripciones-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. PAGOS Y CAJA ==================== -->
+    <section id="tab-pagos" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">Pagos y Control de Caja</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Hoja: <strong>PAGOS</strong> · Matrícula $35.000 · Cuotas del 1 al 10 (recargo $5.000 vencidas).</p>
+        </div>
+        <button id="btn-nuevo-pago" type="button"
+          class="brand-gradient text-white px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-md self-start transition">
+          <i class="fa-solid fa-hand-holding-dollar"></i> Registrar Cobro
+        </button>
+      </div>
+
+      <!-- Filtros de Pagos -->
+      <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm flex flex-wrap gap-3">
+        <select id="filtro-pago-estado"
+          class="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none">
+          <option value="TODOS">Todos los estados</option>
+          <option value="Pagado">Pagado</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="Vencido">Vencido</option>
+        </select>
+        <select id="filtro-pago-medio"
+          class="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none">
+          <option value="TODOS">Todos los medios de pago</option>
+          <option value="Efectivo">Efectivo</option>
+          <option value="Transferencia">Transferencia</option>
+          <option value="MercadoPago">MercadoPago</option>
+          <option value="Débito">Débito</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4">ID_Pago</th>
+                <th class="py-3.5 px-4">Alumno</th>
+                <th class="py-3.5 px-4">Concepto / Mes</th>
+                <th class="py-3.5 px-4">Monto</th>
+                <th class="py-3.5 px-4">Medio</th>
+                <th class="py-3.5 px-4">Fecha</th>
+                <th class="py-3.5 px-4">Estado</th>
+                <th class="py-3.5 px-4 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-pagos-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. GUÍA Y CÓDIGO APPS SCRIPT ==================== -->
+    <section id="tab-script" class="tab-panel hidden space-y-6">
+      <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-brand">Integración Real en 3 Pasos</span>
+            <h2 class="text-xl font-black text-slate-900 mt-0.5">Conectar Google Sheets + Google Forms</h2>
+          </div>
+          <button id="btn-copiar-script" type="button"
+            class="brand-gradient text-white px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-md self-start">
+            <i class="fa-regular fa-copy"></i> Copiar Código Apps Script
+          </button>
+        </div>
+
+        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <li>Abrí tu Google Sheet <strong>"Escuela de Danzas - Sistema"</strong> (el mismo donde caen las respuestas del Google Form en <em>Respuestas de formulario 1</em>).</li>
+          <li>Andá a <strong>Extensiones → Apps Script</strong>, borrá el código de ejemplo y pegá el bloque de abajo.</li>
+          <li>Tocá <strong>Implementar → Nueva implementación → Tipo: Aplicación web</strong>, en <em>Quién tiene acceso</em> elegí <strong>Cualquier persona</strong>, copiá la URL generada y pegala en el botón <strong>"Conectar Sheets"</strong> de arriba.</li>
+        </ol>
+
+        <div class="relative">
+          <textarea id="apps-script-code" readonly rows="18"
+            class="w-full font-mono text-xs bg-zinc-950 text-emerald-300 p-4 rounded-2xl border border-zinc-800 focus:outline-none leading-relaxed">// Código Google Apps Script para "Escuela de Danzas - Sistema"
+// Conecta este panel admin.html con tus hojas y con Google Forms
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const data = {
+    alumnos: sheetToObjects(ss.getSheetByName('ALUMNOS')),
+    cursos: sheetToObjects(ss.getSheetByName('CURSOS')),
+    clases: sheetToObjects(ss.getSheetByName('CLASES')),
+    inscripciones: sheetToObjects(ss.getSheetByName('INSCRIPCIONES')),
+    pagos: sheetToObjects(ss.getSheetByName('PAGOS')),
+    forms: sheetToObjects(ss.getSheetByName('Respuestas de formulario 1'))
+  };
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, data: data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (payload.action === 'addAlumno') {
+      const sh = ss.getSheetByName('ALUMNOS');
+      const a = payload.alumno;
+      sh.appendRow([a.ID_Alumno, a.DNI, a.Nombre_Completo, a.Edad, a.Telefono, a.Contacto_Emergencia, a.Fecha_Alta, a.Estado]);
+    }
+
+    if (payload.action === 'addInscripcion') {
+      const sh = ss.getSheetByName('INSCRIPCIONES');
+      const i = payload.inscripcion;
+      sh.appendRow([i.ID_Inscripcion, i.ID_Alumno, i.ID_Clase, i.Fecha_Inscripcion, i.Estado]);
+    }
+
+    if (payload.action === 'addPago') {
+      const sh = ss.getSheetByName('PAGOS');
+      const p = payload.pago;
+      sh.appendRow([p.ID_Pago, p.ID_Alumno, p.Concepto, p.Monto, p.Medio_Pago, p.Fecha_Pago, p.Estado]);
+    }
+
+    if (payload.action === 'marcarPagado') {
+      const sh = ss.getSheetByName('PAGOS');
+      const rows = sh.getDataRange().getValues();
+      for (let r = 1; r < rows.length; r++) {
+        if (String(rows[r][0]) === String(payload.ID_Pago)) {
+          sh.getRange(r + 1, 5).setValue(payload.Medio_Pago || 'Efectivo');
+          sh.getRange(r + 1, 6).setValue(payload.Fecha_Pago);
+          sh.getRange(r + 1, 7).setValue('Pagado');
+          break;
+        }
+      }
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function sheetToObjects(sheet) {
+  if (!sheet) return [];
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  const headers = values[0].map(h => String(h).trim());
+  return values.slice(1).filter(r => r.join('') !== '').map(row => {
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = row[idx]; });
+    return obj;
+  });
+}</textarea>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALES ==================== -->
+
+  <!-- MODAL CONEXIÓN GOOGLE SHEETS -->
+  <div id="modal-config" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
+      <div class="brand-gradient p-5 text-white flex items-center justify-between">
+        <h3 class="font-black text-base"><i class="fa-solid fa-table mr-2"></i> Conexión con Google Sheets</h3>
+        <button type="button" onclick="closeModal('modal-config')" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">URL de Google Apps Script (Web App)</label>
+          <input id="input-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm focus:border-brand focus:outline-none">
+          <p class="text-[11px] text-slate-400 mt-1.5">Si lo dejás vacío, el panel trabaja en <strong>Modo Demo</strong> con los datos precargados.</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Cambiar PIN de Administrador</label>
+          <input id="input-new-pin" type="password" inputmode="numeric" maxlength="8" placeholder="Nuevo PIN (actual: 2027)"
+            class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-brand focus:outline-none">
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button id="btn-save-config" type="button"
+            class="flex-1 brand-gradient text-white font-extrabold py-3 rounded-2xl text-xs uppercase tracking-wider shadow-md">
+            Guardar y Conectar
+          </button>
+          <button id="btn-reset-demo" type="button"
+            class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+            Usar Modo Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ALUMNO (ALTA / EDICIÓN) -->
+  <div id="modal-alumno" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
+      <div class="brand-gradient p-5 text-white flex items-center justify-between">
+        <h3 id="modal-alumno-title" class="font-black text-base">Nuevo Alumno</h3>
+        <button type="button" onclick="closeModal('modal-alumno')" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-alumno" class="p-6 space-y-3.5">
+        <input type="hidden" id="alu-edit-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">DNI *</label>
+            <input id="alu-dni" required type="text" placeholder="Ej. 45890123"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-brand focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Edad *</label>
+            <input id="alu-edad" required type="number" min="2" max="99" placeholder="Ej. 14"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-brand focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nombre Completo *</label>
+          <input id="alu-nombre" required type="text" placeholder="Apellido y Nombre"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-brand focus:outline-none">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono / WhatsApp *</label>
+            <input id="alu-tel" required type="text" placeholder="1122334455"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-brand focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Contacto Emergencia *</label>
+            <input id="alu-emergencia" required type="text" placeholder="Nombre y Teléfono"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:border-brand focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Estado</label>
+          <select id="alu-estado" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 brand-gradient text-white font-extrabold py-3 rounded-2xl text-xs uppercase tracking-wider shadow-md">
+            Guardar Alumno
+          </button>
+          <button type="button" onclick="closeModal('modal-alumno')" class="px-5 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVA INSCRIPCIÓN -->
+  <div id="modal-inscripcion" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
+      <div class="brand-gradient p-5 text-white flex items-center justify-between">
+        <h3 class="font-black text-base">Nueva Inscripción a Clase</h3>
+        <button type="button" onclick="closeModal('modal-inscripcion')" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-inscripcion" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Seleccionar Alumno *</label>
+          <select id="ins-alumno" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Seleccionar Clase / Horario *</label>
+          <select id="ins-clase" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none"></select>
+        </div>
+        <div class="flex items-center gap-2 bg-fuchsia-50 p-3 rounded-2xl text-xs text-brand-dark">
+          <input id="ins-generar-matricula" type="checkbox" checked class="accent-brand w-4 h-4">
+          <label for="ins-generar-matricula" class="font-semibold">Generar automáticamente cobro pendiente de Matrícula 2027 ($35.000)</label>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 brand-gradient text-white font-extrabold py-3 rounded-2xl text-xs uppercase tracking-wider shadow-md">
+            Confirmar Inscripción
+          </button>
+          <button type="button" onclick="closeModal('modal-inscripcion')" class="px-5 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL REGISTRAR PAGO -->
+  <div id="modal-pago" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
+      <div class="brand-gradient p-5 text-white flex items-center justify-between">
+        <h3 class="font-black text-base">Registrar Cobro / Cuota</h3>
+        <button type="button" onclick="closeModal('modal-pago')" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-pago" class="p-6 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Alumno *</label>
+          <select id="pago-alumno" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Concepto *</label>
+          <select id="pago-concepto" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none">
+            <option value="Matrícula Anual 2027 ($35.000)">Matrícula Anual 2027 ($35.000)</option>
+            <option value="Cuota Mensual - Enero">Cuota Mensual - Enero</option>
+            <option value="Cuota Mensual - Febrero">Cuota Mensual - Febrero</option>
+            <option value="Cuota Mensual + Recargo ($5.000)">Cuota Mensual + Recargo ($5.000)</option>
+            <option value="Pack 2 Disciplinas">Pack 2 Disciplinas</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Monto ($) *</label>
+            <input id="pago-monto" required type="number" value="35000" min="1000" step="500"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-bold focus:border-brand focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Medio de Pago *</label>
+            <select id="pago-medio" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="MercadoPago">MercadoPago</option>
+              <option value="Débito">Débito</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Estado</label>
+          <select id="pago-estado" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:border-brand focus:outline-none">
+            <option value="Pagado">Pagado</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Vencido">Vencido</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 brand-gradient text-white font-extrabold py-3 rounded-2xl text-xs uppercase tracking-wider shadow-md">
+            Guardar Movimiento
+          </button>
+          <button type="button" onclick="closeModal('modal-pago')" class="px-5 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LÓGICA DEL SISTEMA -->
+  <script>
+    // =========================================================================
+    // 1. DATOS INICIALES PRECARGADOS ("Escuela de Danzas - Sistema")
+    // =========================================================================
+    const DEFAULT_DATA = {
+      alumnos: [
+        { ID_Alumno: 'ALU-001', DNI: '48.120.340', Nombre_Completo: 'Camila Sosa', Edad: 12, Telefono: '1154321098', Contacto_Emergencia: 'Laura Sosa (1154321099)', Fecha_Alta: '2026-12-01', Estado: 'Activo' },
+        { ID_Alumno: 'ALU-002', DNI: '46.987.654', Nombre_Completo: 'Mateo Pereyra', Edad: 15, Telefono: '1167894321', Contacto_Emergencia: 'Carlos Pereyra (1167894322)', Fecha_Alta: '2026-12-03', Estado: 'Activo' },
+        { ID_Alumno: 'ALU-003', DNI: '49.334.210', Nombre_Completo: 'Valentina Romero', Edad: 9, Telefono: '1143218765', Contacto_Emergencia: 'María Romero (1143218766)', Fecha_Alta: '2026-12-05', Estado: 'Activo' },
+        { ID_Alumno: 'ALU-004', DNI: '38.456.789', Nombre_Completo: 'Lucas Herrera', Edad: 28, Telefono: '1139876543', Contacto_Emergencia: 'Ana Herrera (1139876544)', Fecha_Alta: '2026-12-08', Estado: 'Activo' },
+        { ID_Alumno: 'ALU-005', DNI: '47.654.321', Nombre_Completo: 'Zoe Benítez', Edad: 14, Telefono: '1151239876', Contacto_Emergencia: 'Silvia Benítez (1151239877)', Fecha_Alta: '2026-12-10', Estado: 'Activo' },
+        { ID_Alumno: 'ALU-006', DNI: '35.111.222', Nombre_Completo: 'Franco Medina', Edad: 31, Telefono: '1162223344', Contacto_Emergencia: 'Sofía Medina (1162223345)', Fecha_Alta: '2026-11-15', Estado: 'Inactivo' }
+      ],
+      cursos: [
+        { ID_Curso: 'CUR-01', Nombre: 'Iniciación a la Danza', Categoria: 'Danza', Cuota_Mensual: 26000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-02', Nombre: 'Danza y Juego', Categoria: 'Danza', Cuota_Mensual: 26000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-03', Nombre: 'Jazz Infantil', Categoria: 'Danza', Cuota_Mensual: 28000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-04', Nombre: 'Jazz Juvenil', Categoria: 'Danza', Cuota_Mensual: 30000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-05', Nombre: 'Clásica Infantil', Categoria: 'Danza', Cuota_Mensual: 28000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-06', Nombre: 'Clásica Juvenil', Categoria: 'Danza', Cuota_Mensual: 30000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-07', Nombre: 'Comedia Musical Infantil', Categoria: 'Danza', Cuota_Mensual: 31000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-08', Nombre: 'Danzas Árabes', Categoria: 'Danza / Adultos', Cuota_Mensual: 29000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-09', Nombre: 'Jazz Contemporáneo', Categoria: 'Danza', Cuota_Mensual: 31000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-10', Nombre: 'Urbano Kids', Categoria: 'Urbano', Cuota_Mensual: 27000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-11', Nombre: 'Urbano Infantil - Juvenil', Categoria: 'Urbano', Cuota_Mensual: 30000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-12', Nombre: 'Reggaetón', Categoria: 'Urbano', Cuota_Mensual: 29000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-13', Nombre: 'Femme', Categoria: 'Urbano', Cuota_Mensual: 30000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-14', Nombre: 'Heels', Categoria: 'Urbano', Cuota_Mensual: 32000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-15', Nombre: 'K-Pop', Categoria: 'Urbano', Cuota_Mensual: 30000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-16', Nombre: 'Bachata', Categoria: 'Urbano / Adultos', Cuota_Mensual: 28000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-17', Nombre: 'Tango', Categoria: 'Urbano / Adultos', Cuota_Mensual: 28000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-18', Nombre: 'Acro Bungee', Categoria: 'Adultos', Cuota_Mensual: 35000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-19', Nombre: 'Funcional / Yoga', Categoria: 'Adultos', Cuota_Mensual: 27000, Estado: 'Activo' },
+        { ID_Curso: 'CUR-20', Nombre: 'Ritmos Latinos / Teatro', Categoria: 'Adultos', Cuota_Mensual: 28000, Estado: 'Activo' }
+      ],
+      clases: [
+        { ID_Clase: 'CLS-01', Disciplina: 'Jazz Juvenil', Profesor: 'Luciana Castro', Dia_Horario: 'Lun y Mié 18:00 hs', Sucursal: 'San Fernando', Cupo_Max: 15, Inscriptos_Activos: 11 },
+        { ID_Clase: 'CLS-02', Disciplina: 'Urbano Infantil - Juvenil', Profesor: 'Martín Paz', Dia_Horario: 'Mar y Jue 17:30 hs', Sucursal: 'Virreyes', Cupo_Max: 18, Inscriptos_Activos: 14 },
+        { ID_Clase: 'CLS-03', Disciplina: 'Iniciación a la Danza', Profesor: 'Carolina Vega', Dia_Horario: 'Sáb 10:30 hs', Sucursal: 'San Fernando', Cupo_Max: 12, Inscriptos_Activos: 9 },
+        { ID_Clase: 'CLS-04', Disciplina: 'Tango', Profesor: 'Martín Paz', Dia_Horario: 'Vie 19:30 hs', Sucursal: 'San Fernando', Cupo_Max: 16, Inscriptos_Activos: 8 },
+        { ID_Clase: 'CLS-05', Disciplina: 'K-Pop', Profesor: 'Luciana Castro', Dia_Horario: 'Jue 18:30 hs', Sucursal: 'Virreyes', Cupo_Max: 16, Inscriptos_Activos: 15 },
+        { ID_Clase: 'CLS-06', Disciplina: 'Acro Bungee', Profesor: 'Carolina Vega', Dia_Horario: 'Mar y Jue 20:00 hs', Sucursal: 'San Fernando', Cupo_Max: 10, Inscriptos_Activos: 8 }
+      ],
+      inscripciones: [
+        { ID_Inscripcion: 'INS-001', ID_Alumno: 'ALU-001', ID_Clase: 'CLS-01', Fecha_Inscripcion: '2026-12-01', Estado: 'Activa' },
+        { ID_Inscripcion: 'INS-002', ID_Alumno: 'ALU-002', ID_Clase: 'CLS-02', Fecha_Inscripcion: '2026-12-03', Estado: 'Activa' },
+        { ID_Inscripcion: 'INS-003', ID_Alumno: 'ALU-003', ID_Clase: 'CLS-03', Fecha_Inscripcion: '2026-12-05', Estado: 'Activa' },
+        { ID_Inscripcion: 'INS-004', ID_Alumno: 'ALU-004', ID_Clase: 'CLS-04', Fecha_Inscripcion: '2026-12-08', Estado: 'Activa' },
+        { ID_Inscripcion: 'INS-005', ID_Alumno: 'ALU-005', ID_Clase: 'CLS-05', Fecha_Inscripcion: '2026-12-10', Estado: 'Activa' }
+      ],
+      pagos: [
+        { ID_Pago: 'PAG-001', ID_Alumno: 'ALU-001', Concepto: 'Matrícula 2027 + Cuota', Monto: 61500, Medio_Pago: 'Efectivo', Fecha_Pago: '2026-12-02', Estado: 'Pagado' },
+        { ID_Pago: 'PAG-002', ID_Alumno: 'ALU-002', Concepto: 'Cuota Mensual Dic', Monto: 32000, Medio_Pago: 'Transferencia', Fecha_Pago: '2026-12-04', Estado: 'Pagado' },
+        { ID_Pago: 'PAG-003', ID_Alumno: 'ALU-003', Concepto: 'Cuota Mensual Dic', Monto: 28000, Medio_Pago: 'MercadoPago', Fecha_Pago: '2026-12-06', Estado: 'Pagado' },
+        { ID_Pago: 'PAG-004', ID_Alumno: 'ALU-004', Concepto: 'Cuota Mensual Dic', Monto: 30000, Medio_Pago: 'Transferencia', Fecha_Pago: '-', Estado: 'Pendiente' },
+        { ID_Pago: 'PAG-005', ID_Alumno: 'ALU-005', Concepto: 'Cuota Vencida (+Recargo)', Monto: 27000, Medio_Pago: 'Efectivo', Fecha_Pago: '-', Estado: 'Vencido' }
+      ],
+      forms: [
+        {
+          id: 'FRM-001',
+          Marca_Temporal: '18/12/2026 16:42:10',
+          Nombre_Completo: 'Chester Bennington',
+          Email: 'Chester@gmail.com',
+          Telefono: '1122445566',
+          Disciplina: 'Tango',
+          Genero: 'Masculino',
+          Turno: 'Tarde',
+          Estado_Revision: 'Pendiente'
+        }
+      ]
+    };
+
+    // Estado global persistido en localStorage
+    let state = JSON.parse(localStorage.getItem('aldana_admin_state') || 'null') || structuredClone(DEFAULT_DATA);
+    let scriptUrl = localStorage.getItem('aldana_script_url') || '';
+    let adminPin = localStorage.getItem('aldana_admin_pin') || '2027';
+
+    function saveState() {
+      localStorage.setItem('aldana_admin_state', JSON.stringify(state));
+      renderAll();
+    }
+
+    function formatMoney(n) {
+      return '$' + Number(n || 0).toLocaleString('es-AR');
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-msg').textContent = msg;
+      icon.className = isError
+        ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
+        : 'fa-solid fa-circle-check text-brand-neon text-lg';
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================================
+    // 2. BLOQUEO POR PIN
+    // =========================================================================
+    const lockScreen = document.getElementById('lock-screen');
+    const pinInput = document.getElementById('pin-input');
+    const pinError = document.getElementById('pin-error');
+
+    if (sessionStorage.getItem('aldana_admin_unlocked') === '1') {
+      lockScreen.classList.add('hidden');
+    }
+
+    function tryUnlock() {
+      if (pinInput.value.trim() === adminPin) {
+        sessionStorage.setItem('aldana_admin_unlocked', '1');
+        lockScreen.classList.add('hidden');
+        pinError.classList.add('hidden');
+        pinInput.value = '';
+      } else {
+        pinError.classList.remove('hidden');
+        pinInput.focus();
+      }
+    }
+
+    document.getElementById('btn-unlock').addEventListener('click', tryUnlock);
+    pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+    document.getElementById('btn-lock').addEventListener('click', () => {
+      sessionStorage.removeItem('aldana_admin_unlocked');
+      lockScreen.classList.remove('hidden');
+    });
+
+    // =========================================================================
+    // 3. NAVEGACIÓN POR PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName)?.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap flex items-center gap-2 transition brand-gradient text-white shadow'
+          : 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition text-zinc-300 hover:bg-white/10';
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // 4. CONEXIÓN BIDIRECCIONAL CON GOOGLE SHEETS (APPS SCRIPT)
+    // =========================================================================
+    async function syncWithSheets() {
+      const badge = document.getElementById('badge-modo');
+      if (!scriptUrl) {
+        badge.textContent = 'Modo Demo';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40';
+        return;
+      }
+
+      const icon = document.getElementById('sync-icon');
+      icon.classList.add('fa-spin');
+      try {
+        const res = await fetch(scriptUrl);
+        const json = await res.json();
+        if (json.ok && json.data) {
+          if (json.data.alumnos?.length) state.alumnos = json.data.alumnos;
+          if (json.data.cursos?.length) state.cursos = json.data.cursos;
+          if (json.data.clases?.length) state.clases = json.data.clases;
+          if (json.data.inscripciones?.length) state.inscripciones = json.data.inscripciones;
+          if (json.data.pagos?.length) state.pagos = json.data.pagos;
+          if (json.data.forms?.length) {
+            state.forms = json.data.forms.map((f, idx) => ({
+              id: f.id || 'FRM-' + String(idx + 1).padStart(3, '0'),
+              Marca_Temporal: f['Marca temporal'] || f.Marca_Temporal || '',
+              Nombre_Completo: f['Nombre y Apellido'] || f['Nombre completo'] || f.Nombre_Completo || 'Sin nombre',
+              Email: f['Dirección de correo electrónico'] || f.Email || '',
+              Telefono: String(f['Teléfono'] || f['Celular / WhatsApp'] || f.Telefono || ''),
+              Disciplina: f['Disciplina'] || f['Actividad'] || f.Disciplina || 'Sin especificar',
+              Genero: f['Género'] || f['Sexo'] || f.Genero || '-',
+              Turno: f['Turno'] || f['Horario preferido'] || f.Turno || '-',
+              Estado_Revision: f.Estado_Revision || 'Pendiente'
+            }));
+          }
+          saveState();
+          badge.textContent = 'Sheets Conectado';
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40';
+          showToast('Sincronizado con Google Sheets');
+        }
+      } catch (err) {
+        badge.textContent = 'Error de Red';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-400/20 text-rose-300 border border-rose-400/40';
+        showToast('No se pudo leer el Web App. Verificá la URL.', true);
+      } finally {
+        icon.classList.remove('fa-spin');
+      }
+    }
+
+    async function pushToSheets(payload) {
+      if (!scriptUrl) return;
+      try {
+        await fetch(scriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn('No-cors post enviado:', e);
+      }
+    }
+
+    document.getElementById('btn-sync-now').addEventListener('click', syncWithSheets);
+
+    // =========================================================================
+    // 5. RENDERIZADO DE TODAS LAS SECCIONES
+    // =========================================================================
+    function renderAll() {
+      renderResumen();
+      renderForms();
+      renderAlumnos();
+      renderCursosYClases();
+      renderInscripciones();
+      renderPagos();
+      populateSelects();
+    }
+
+    function renderResumen() {
+      const activos = state.alumnos.filter(a => a.Estado === 'Activo').length;
+      const insActivas = state.inscripciones.filter(i => i.Estado === 'Activa').length;
+
+      let cobrado = 0, pendiente = 0, vencido = 0;
+      const porMedio = { Efectivo: 0, Transferencia: 0, MercadoPago: 0, Débito: 0 };
+
+      state.pagos.forEach(p => {
+        const m = Number(p.Monto || 0);
+        if (p.Estado === 'Pagado') {
+          cobrado += m;
+          if (porMedio[p.Medio_Pago] !== undefined) porMedio[p.Medio_Pago] += m;
+        } else if (p.Estado === 'Pendiente') {
+          pendiente += m;
+        } else if (p.Estado === 'Vencido') {
+          vencido += m;
+        }
+      });
+
+      document.getElementById('kpi-alumnos').textContent = activos;
+      document.getElementById('kpi-alumnos-total').textContent = state.alumnos.length;
+      document.getElementById('kpi-inscripciones').textContent = insActivas;
+      document.getElementById('kpi-cobrado').textContent = formatMoney(cobrado);
+      document.getElementById('kpi-pendiente').textContent = formatMoney(pendiente);
+      document.getElementById('kpi-vencido').textContent = formatMoney(vencido);
+
+      const formsPendientes = state.forms.filter(f => f.Estado_Revision !== 'Aprobado').length;
+      document.getElementById('badge-forms-count').textContent = formsPendientes;
+      document.getElementById('resumen-forms-pendientes').textContent = `${formsPendientes} solicitud${formsPendientes === 1 ? '' : 'es'}`;
+
+      const maxVal = Math.max(cobrado, 1);
+      const colors = {
+        Efectivo: 'bg-emerald-500',
+        Transferencia: 'bg-brand',
+        MercadoPago: 'bg-sky-500',
+        Débito: 'bg-violet-500'
+      };
+
+      const barsContainer = document.getElementById('medios-pago-bars');
+      barsContainer.innerHTML = Object.entries(porMedio).map(([medio, monto]) => {
+        const pct = Math.round((monto / maxVal) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold mb-1">
+              <span class="text-slate-700">${medio}</span>
+              <span class="text-slate-900">${formatMoney(monto)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${colors[medio]} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderForms() {
+      const container = document.getElementById('lista-forms');
+      if (!state.forms.length) {
+        container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-3xl text-center text-slate-400 text-sm">No hay respuestas nuevas en Google Forms.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.forms.map(f => {
+        const aprobado = f.Estado_Revision === 'Aprobado';
+        const telLimpio = String(f.Telefono || '').replace(/\D/g, '');
+        const waMsg = encodeURIComponent(`¡Hola ${f.Nombre_Completo}! Te escribimos del Estudio de Danzas Aldana Figueroa por tu pre-inscripción en ${f.Disciplina} (turno ${f.Turno}).`);
+
+        return `
+          <div class="bg-white p-5 rounded-3xl border ${aprobado ? 'border-emerald-200 bg-emerald-50/20' : 'border-fuchsia-200'} shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold text-slate-400"><i class="fa-regular fa-clock mr-1"></i> ${f.Marca_Temporal}</span>
+                <h3 class="text-lg font-black text-slate-900 mt-0.5">${f.Nombre_Completo}</h3>
+                <p class="text-xs text-slate-500">${f.Email || 'Sin email'} · Tel: <strong>${f.Telefono}</strong></p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${aprobado ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${aprobado ? 'Dado de Alta' : 'Pendiente'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl text-xs">
+              <div>
+                <span class="text-slate-400 block">Disciplina</span>
+                <strong class="text-brand-dark">${f.Disciplina}</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Género</span>
+                <strong class="text-slate-700">${f.Genero}</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Turno</span>
+                <strong class="text-slate-700">${f.Turno}</strong>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${!aprobado ? `
+                <button type="button" onclick="aprobarSolicitudForm('${f.id}')"
+                  class="flex-1 brand-gradient text-white py-2.5 px-3 rounded-2xl text-xs font-extrabold shadow hover:opacity-95 transition">
+                  <i class="fa-solid fa-user-check mr-1.5"></i> Aprobar y dar de alta
+                </button>
+              ` : `
+                <div class="flex-1 py-2.5 px-3 rounded-2xl bg-emerald-100 text-emerald-800 text-xs font-bold text-center">
+                  <i class="fa-solid fa-check-double mr-1"></i> Incorporado a ALUMNOS
+                </div>
+              `}
+              <a href="https://wa.me/549${telLimpio}?text=${waMsg}" target="_blank" rel="noopener"
+                class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function aprobarSolicitudForm(formId) {
+      const f = state.forms.find(item => item.id === formId);
+      if (!f || f.Estado_Revision === 'Aprobado') return;
+
+      const nuevoId = 'ALU-' + String(state.alumnos.length + 1).padStart(3, '0');
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      const nuevoAlumno = {
+        ID_Alumno: nuevoId,
+        DNI: 'A completar',
+        Nombre_Completo: f.Nombre_Completo,
+        Edad: 18,
+        Telefono: f.Telefono,
+        Contacto_Emergencia: 'Pendiente ficha',
+        Fecha_Alta: hoy,
+        Estado: 'Activo'
+      };
+      state.alumnos.unshift(nuevoAlumno);
+
+      // Buscar clase coincidente con la disciplina
+      const claseMatch = state.clases.find(c => c.Disciplina.toLowerCase().includes(f.Disciplina.toLowerCase())) || state.clases[0];
+      const nuevaIns = {
+        ID_Inscripcion: 'INS-' + String(state.inscripciones.length + 1).padStart(3, '0'),
+        ID_Alumno: nuevoId,
+        ID_Clase: claseMatch.ID_Clase,
+        Fecha_Inscripcion: hoy,
+        Estado: 'Activa'
+      };
+      state.inscripciones.unshift(nuevaIns);
+      claseMatch.Inscriptos_Activos = Math.min(claseMatch.Cupo_Max, Number(claseMatch.Inscriptos_Activos) + 1);
+
+      f.Estado_Revision = 'Aprobado';
+      saveState();
+
+      pushToSheets({ action: 'addAlumno', alumno: nuevoAlumno });
+      pushToSheets({ action: 'addInscripcion', inscripcion: nuevaIns });
+      showToast(`¡${f.Nombre_Completo} dado de alta (${nuevoId}) en ${claseMatch.Disciplina}!`);
+    }
+
+    function renderAlumnos() {
+      const q = document.getElementById('filtro-alumno-texto').value.toLowerCase().trim();
+      const est = document.getElementById('filtro-alumno-estado').value;
+
+      const filtrados = state.alumnos.filter(a => {
+        const matchTexto = !q ||
+          a.Nombre_Completo.toLowerCase().includes(q) ||
+          String(a.DNI).toLowerCase().includes(q) ||
+          String(a.Telefono).includes(q) ||
+          a.ID_Alumno.toLowerCase().includes(q);
+        const matchEstado = est === 'TODOS' || a.Estado === est;
+        return matchTexto && matchEstado;
+      });
+
+      const tbody = document.getElementById('tabla-alumnos-body');
+      tbody.innerHTML = filtrados.map(a => `
+        <tr class="hover:bg-fuchsia-50/40 transition">
+          <td class="py-3 px-4 font-mono text-xs font-bold text-brand-dark">${a.ID_Alumno}</td>
+          <td class="py-3 px-4 font-bold text-slate-900">${a.Nombre_Completo}</td>
+          <td class="py-3 px-4 text-slate-600">${a.DNI}</td>
+          <td class="py-3 px-4 text-slate-600">${a.Edad} años</td>
+          <td class="py-3 px-4">
+            <a href="https://wa.me/549${String(a.Telefono).replace(/\D/g, '')}" target="_blank" class="text-emerald-600 font-semibold hover:underline">
+              <i class="fa-brands fa-whatsapp mr-1"></i>${a.Telefono}
+            </a>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-500">${a.Contacto_Emergencia}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${a.Fecha_Alta}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${a.Estado === 'Activo' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+              ${a.Estado}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right space-x-1">
+            <button type="button" onclick="editAlumno('${a.ID_Alumno}')" class="p-2 rounded-xl bg-slate-100 hover:bg-fuchsia-100 text-slate-700 hover:text-brand text-xs">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCursosYClases() {
+      const gridClases = document.getElementById('grid-clases');
+      gridClases.innerHTML = state.clases.map(c => {
+        const pct = Math.min(100, Math.round((c.Inscriptos_Activos / c.Cupo_Max) * 100));
+        const barColor = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-brand';
+        return `
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">${c.Sucursal}</span>
+                <h4 class="font-black text-base text-slate-900">${c.Disciplina}</h4>
+              </div>
+              <span class="text-xs font-mono font-bold bg-slate-100 px-2.5 py-1 rounded-xl text-slate-600">${c.ID_Clase}</span>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1">
+              <p><i class="fa-solid fa-chalkboard-user w-4 text-brand"></i> Prof. <strong>${c.Profesor}</strong></p>
+              <p><i class="fa-regular fa-clock w-4 text-brand"></i> ${c.Dia_Horario}</p>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-500">Ocupación de cupo</span>
+                <span class="text-slate-800">${c.Inscriptos_Activos} / ${c.Cupo_Max} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="${barColor} h-full rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const q = document.getElementById('filtro-curso-texto').value.toLowerCase().trim();
+      const cursosFiltrados = state.cursos.filter(cur =>
+        !q || cur.Nombre.toLowerCase().includes(q) || cur.Categoria.toLowerCase().includes(q)
+      );
+
+      document.getElementById('tabla-cursos-body').innerHTML = cursosFiltrados.map(cur => `
+        <tr class="hover:bg-fuchsia-50/30">
+          <td class="py-2.5 px-4 font-mono text-xs font-bold text-slate-500">${cur.ID_Curso}</td>
+          <td class="py-2.5 px-4 font-bold text-slate-900">${cur.Nombre}</td>
+          <td class="py-2.5 px-4 text-xs font-semibold text-slate-600">${cur.Categoria}</td>
+          <td class="py-2.5 px-4 font-extrabold text-brand-dark">${formatMoney(cur.Cuota_Mensual)}</td>
+          <td class="py-2.5 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">${cur.Estado}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInscripciones() {
+      const tbody = document.getElementById('tabla-inscripciones-body');
+      tbody.innerHTML = state.inscripciones.map(ins => {
+        const alu = state.alumnos.find(a => a.ID_Alumno === ins.ID_Alumno);
+        const cls = state.clases.find(c => c.ID_Clase === ins.ID_Clase);
+        return `
+          <tr class="hover:bg-fuchsia-50/30">
+            <td class="py-3 px-4 font-mono text-xs font-bold text-slate-500">${ins.ID_Inscripcion}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${alu ? alu.Nombre_Completo : ins.ID_Alumno}</td>
+            <td class="py-3 px-4 font-semibold text-brand-dark">${cls ? cls.Disciplina : ins.ID_Clase}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${cls ? `${cls.Dia_Horario} (${cls.Sucursal})` : '-'}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${ins.Fecha_Inscripcion}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${ins.Estado === 'Activa' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${ins.Estado}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <button type="button" onclick="toggleInscripcion('${ins.ID_Inscripcion}')"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+                ${ins.Estado === 'Activa' ? 'Dar de baja' : 'Reactivar'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleInscripcion(idIns) {
+      const ins = state.inscripciones.find(i => i.ID_Inscripcion === idIns);
+      if (!ins) return;
+      ins.Estado = ins.Estado === 'Activa' ? 'Baja' : 'Activa';
+      saveState();
+      showToast(`Inscripción ${idIns} actualizada a ${ins.Estado}`);
+    }
+
+    function renderPagos() {
+      const est = document.getElementById('filtro-pago-estado').value;
+      const med = document.getElementById('filtro-pago-medio').value;
+
+      const filtrados = state.pagos.filter(p => {
+        const okEst = est === 'TODOS' || p.Estado === est;
+        const okMed = med === 'TODOS' || p.Medio_Pago === med;
+        return okEst && okMed;
+      });
+
+      const badgeMap = {
+        Pagado: 'bg-emerald-100 text-emerald-700',
+        Pendiente: 'bg-amber-100 text-amber-700',
+        Vencido: 'bg-rose-100 text-rose-700'
+      };
+
+      document.getElementById('tabla-pagos-body').innerHTML = filtrados.map(p => {
+        const alu = state.alumnos.find(a => a.ID_Alumno === p.ID_Alumno);
+        return `
+          <tr class="hover:bg-fuchsia-50/30">
+            <td class="py-3 px-4 font-mono text-xs font-bold text-slate-500">${p.ID_Pago}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${alu ? alu.Nombre_Completo : p.ID_Alumno}</td>
+            <td class="py-3 px-4 text-slate-700">${p.Concepto}</td>
+            <td class="py-3 px-4 font-black text-slate-900">${formatMoney(p.Monto)}</td>
+            <td class="py-3 px-4 text-xs font-semibold text-slate-600">${p.Medio_Pago}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${p.Fecha_Pago}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeMap[p.Estado] || 'bg-slate-100'}">${p.Estado}</span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              ${p.Estado !== 'Pagado' ? `
+                <button type="button" onclick="cobrarPago('${p.ID_Pago}')"
+                  class="px-3 py-1.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm">
+                  Marcar Pagado
+                </button>
+              ` : `<span class="text-xs text-emerald-600 font-bold"><i class="fa-solid fa-check"></i> Cobrado</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function cobrarPago(idPago) {
+      const p = state.pagos.find(item => item.ID_Pago === idPago);
+      if (!p) return;
+      const hoy = new Date().toISOString().slice(0, 10);
+      p.Estado = 'Pagado';
+      p.Fecha_Pago = hoy;
+      saveState();
+      pushToSheets({ action: 'marcarPagado', ID_Pago: idPago, Medio_Pago: p.Medio_Pago, Fecha_Pago: hoy });
+      showToast(`Pago ${idPago} registrado como Pagado`);
+    }
+
+    // =========================================================================
+    // 6. MODALES Y FORMULARIOS
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function populateSelects() {
+      const optionsAlu = state.alumnos.map(a => `<option value="${a.ID_Alumno}">${a.ID_Alumno} - ${a.Nombre_Completo}</option>`).join('');
+      document.getElementById('ins-alumno').innerHTML = optionsAlu;
+      document.getElementById('pago-alumno').innerHTML = optionsAlu;
+
+      document.getElementById('ins-clase').innerHTML = state.clases.map(c =>
+        `<option value="${c.ID_Clase}">${c.Disciplina} · ${c.Dia_Horario} (${c.Sucursal})</option>`
+      ).join('');
+    }
+
+    // Configuración Sheets
+    document.getElementById('btn-open-config').addEventListener('click', () => {
+      document.getElementById('input-script-url').value = scriptUrl;
+      openModal('modal-config');
+    });
+
+    document.getElementById('btn-save-config').addEventListener('click', () => {
+      scriptUrl = document.getElementById('input-script-url').value.trim();
+      localStorage.setItem('aldana_script_url', scriptUrl);
+
+      const newPin = document.getElementById('input-new-pin').value.trim();
+      if (newPin.length >= 4) {
+        adminPin = newPin;
+        localStorage.setItem('aldana_admin_pin', adminPin);
+      }
+      closeModal('modal-config');
+      if (scriptUrl) {
+        syncWithSheets();
+      } else {
+        showToast('Configuración guardada en Modo Demo');
+      }
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      scriptUrl = '';
+      localStorage.removeItem('aldana_script_url');
+      state = structuredClone(DEFAULT_DATA);
+      saveState();
+      closeModal('modal-config');
+      syncWithSheets();
+      showToast('Datos Demo restaurados');
+    });
+
+    // Alta / Edición Alumno
+    document.getElementById('btn-nuevo-alumno').addEventListener('click', () => {
+      document.getElementById('modal-alumno-title').textContent = 'Nuevo Alumno';
+      document.getElementById('alu-edit-id').value = '';
+      document.getElementById('form-alumno').reset();
+      openModal('modal-alumno');
+    });
+
+    function editAlumno(idAlu) {
+      const a = state.alumnos.find(item => item.ID_Alumno === idAlu);
+      if (!a) return;
+      document.getElementById('modal-alumno-title').textContent = `Editar ${a.ID_Alumno}`;
+      document.getElementById('alu-edit-id').value = a.ID_Alumno;
+      document.getElementById('alu-dni').value = a.DNI;
+      document.getElementById('alu-edad').value = a.Edad;
+      document.getElementById('alu-nombre').value = a.Nombre_Completo;
+      document.getElementById('alu-tel').value = a.Telefono;
+      document.getElementById('alu-emergencia').value = a.Contacto_Emergencia;
+      document.getElementById('alu-estado').value = a.Estado;
+      openModal('modal-alumno');
+    }
+
+    document.getElementById('form-alumno').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('alu-edit-id').value;
+      const payload = {
+        DNI: document.getElementById('alu-dni').value.trim(),
+        Edad: Number(document.getElementById('alu-edad').value),
+        Nombre_Completo: document.getElementById('alu-nombre').value.trim(),
+        Telefono: document.getElementById('alu-tel').value.trim(),
+        Contacto_Emergencia: document.getElementById('alu-emergencia').value.trim(),
+        Estado: document.getElementById('alu-estado').value
+      };
+
+      if (editId) {
+        const idx = state.alumnos.findIndex(a => a.ID_Alumno === editId);
+        if (idx !== -1) state.alumnos[idx] = { ...state.alumnos[idx], ...payload };
+        showToast('Datos del alumno actualizados');
+      } else {
+        const nuevo = {
+          ID_Alumno: 'ALU-' + String(state.alumnos.length + 1).padStart(3, '0'),
+          Fecha_Alta: new Date().toISOString().slice(0, 10),
+          ...payload
+        };
+        state.alumnos.unshift(nuevo);
+        pushToSheets({ action: 'addAlumno', alumno: nuevo });
+        showToast(`Alumno ${nuevo.Nombre_Completo} agregado`);
+      }
+
+      saveState();
+      closeModal('modal-alumno');
+    });
+
+    // Nueva Inscripción
+    document.getElementById('btn-nueva-inscripcion').addEventListener('click', () => openModal('modal-inscripcion'));
+    document.getElementById('form-inscripcion').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idAlu = document.getElementById('ins-alumno').value;
+      const idCls = document.getElementById('ins-clase').value;
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      const nueva = {
+        ID_Inscripcion: 'INS-' + String(state.inscripciones.length + 1).padStart(3, '0'),
+        ID_Alumno: idAlu,
+        ID_Clase: idCls,
+        Fecha_Inscripcion: hoy,
+        Estado: 'Activa'
+      };
+      state.inscripciones.unshift(nueva);
+
+      const cls = state.clases.find(c => c.ID_Clase === idCls);
+      if (cls) cls.Inscriptos_Activos = Math.min(cls.Cupo_Max, Number(cls.Inscriptos_Activos) + 1);
+
+      pushToSheets({ action: 'addInscripcion', inscripcion: nueva });
+
+      if (document.getElementById('ins-generar-matricula').checked) {
+        const pagoMat = {
+          ID_Pago: 'PAG-' + String(state.pagos.length + 1).padStart(3, '0'),
+          ID_Alumno: idAlu,
+          Concepto: 'Matrícula Anual 2027',
+          Monto: 35000,
+          Medio_Pago: 'Efectivo',
+          Fecha_Pago: '-',
+          Estado: 'Pendiente'
+        };
+        state.pagos.unshift(pagoMat);
+        pushToSheets({ action: 'addPago', pago: pagoMat });
+      }
+
+      saveState();
+      closeModal('modal-inscripcion');
+      showToast('Inscripción registrada correctamente');
+    });
+
+    // Nuevo Pago
+    document.getElementById('btn-nuevo-pago').addEventListener('click', () => openModal('modal-pago'));
+    document.getElementById('form-pago').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const estado = document.getElementById('pago-estado').value;
+      const nuevoPago = {
+        ID_Pago: 'PAG-' + String(state.pagos.length + 1).padStart(3, '0'),
+        ID_Alumno: document.getElementById('pago-alumno').value,
+        Concepto: document.getElementById('pago-concepto').value,
+        Monto: Number(document.getElementById('pago-monto').value),
+        Medio_Pago: document.getElementById('pago-medio').value,
+        Fecha_Pago: estado === 'Pagado' ? new Date().toISOString().slice(0, 10) : '-',
+        Estado: estado
+      };
+      state.pagos.unshift(nuevoPago);
+      saveState();
+      pushToSheets({ action: 'addPago', pago: nuevoPago });
+      closeModal('modal-pago');
+      showToast('Movimiento de caja registrado');
+    });
+
+    // Simular respuesta de Google Forms
+    document.getElementById('btn-simular-form').addEventListener('click', () => {
+      const ejemplos = [
+        { Nombre_Completo: 'Sofía Martínez', Email: 'sofia.m@gmail.com', Telefono: '1144556677', Disciplina: 'K-Pop', Genero: 'Femenino', Turno: 'Tarde' },
+        { Nombre_Completo: 'Julián Acosta', Email: 'julian.acosta@gmail.com', Telefono: '1155667788', Disciplina: 'Bachata', Genero: 'Masculino', Turno: 'Noche' }
+      ];
+      const pick = ejemplos[state.forms.length % ejemplos.length];
+      state.forms.unshift({
+        id: 'FRM-' + String(state.forms.length + 1).padStart(3, '0'),
+        Marca_Temporal: new Date().toLocaleString('es-AR'),
+        ...pick,
+        Estado_Revision: 'Pendiente'
+      });
+      saveState();
+      showToast('Nueva respuesta de Google Forms recibida');
+    });
+
+    // Copiar Apps Script
+    document.getElementById('btn-copiar-script').addEventListener('click', () => {
+      const ta = document.getElementById('apps-script-code');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Código Apps Script copiado al portapapeles');
+    });
+
+    // Listeners de filtros
+    document.getElementById('filtro-alumno-texto').addEventListener('input', renderAlumnos);
+    document.getElementById('filtro-alumno-estado').addEventListener('change', renderAlumnos);
+    document.getElementById('filtro-curso-texto').addEventListener('input', renderCursosYClases);
+    document.getElementById('filtro-pago-estado').addEventListener('change', renderPagos);
+    document.getElementById('filtro-pago-medio').addEventListener('change', renderPagos);
+
+    // Inicializar
+    renderAll();
+    if (scriptUrl) syncWithSheets();
+  </script>
+</body>
+</html>
+```
+
+### Cómo conectarlo con tu Google Sheet y Google Forms
+1. **Subí `admin.html` a la raíz de tu proyecto** (junto a `index.html`, `actividades.html`, `contacto.html`) y hacé `git add admin.html && git commit -m "Agrega panel admin conectado a Google Sheets" && git push` en tu rama `Chester`.
+2. **Para probarlo ahora mismo:** Entrá a `admin.html` e ingresá el PIN **`2027`**. Ya tenés todos los indicadores, el padrón de alumnos, las clases, los pagos y la solicitud de **Chester Bennington** lista para probar el botón **"Aprobar y dar de alta"**.
+3. **Para que lea y escriba en vivo en tu Google Sheet *"Escuela de Danzas - Sistema"*:**
+   * En el panel, tocá la pestaña **Script Google** y apretá **Copiar Código Apps Script**.
+   * En tu Google Sheet (donde cae la pestaña *Respuestas de formulario 1*), entrá a **Extensiones → Apps Script**, pegalo e implementalo como **Aplicación web** con acceso para **Cualquier persona**.
+   * Pegá esa URL en el botón **Conectar Sheets** arriba a la derecha del panel.

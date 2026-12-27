@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Estudio de Danzas Aldana Figueroa - Inscripción 2027">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+<link rel="stylesheet" href="css/barranav.css">
+<title>Contacto - Estudio Aldana Figueroa</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e610cd">
+</head>
+<body>
+<header>
+<nav id="navbar">
+<div class="container">
+<h1><a href="index.html"><img src="img/logodanzas.png" alt="Estudio Aldana Figueroa" class="logo-img"> Estudio de Danzas Aldana Figueroa</a></h1>
+<ul class="logo">
+<li><a href="index.html">Inicio</a></li>
+<li><a href="actividades.html">Actividades</a></li>
+<li><a class="current" href="contacto.html">Contacto</a></li>
+</ul>
+</div>
+</nav>
+</header>
+
+<main>
+<section id="contact-form">
+<div class="container">
+<h2><span class="text-primary">Inscripción 2027</span></h2>
+<p>Completá y te contactamos por WhatsApp para la entrevista.</p>
+
+<form id="form-inscripcion">
+<div class="form-group">
+<label>¿Quién se va a inscribir? *</label>
+<select id="tipo" required>
+<option value="">Elegí una...</option>
+<option value="adulto">Soy yo, soy mayor de edad, yo pago y yo curso</option>
+<option value="menor">Es mi hijo/a menor, yo pago y él/ella cursa</option>
+</select>
+</div>
+
+<div id="bloque-adulto" style="display:none;">
+<div class="form-group">
+<label for="nombre-adulto">Tu nombre y apellido *</label>
+<input type="text" id="nombre-adulto" placeholder="Ej: María González">
+</div>
+<div class="form-group">
+<label for="whatsapp-adulto">Tu WhatsApp *</label>
+<input type="tel" id="whatsapp-adulto" placeholder="Ej: 11 1234-5678">
+</div>
+<div class="form-group">
+<label for="edad-adulto">Tu edad *</label>
+<input type="number" id="edad-adulto" placeholder="Ej: 22" min="18" max="120">
+</div>
+</div>
+
+<div id="bloque-menor" style="display:none;">
+<div class="form-group">
+<label for="nombre-padre">Nombre y apellido del padre / madre / tutor *</label>
+<input type="text" id="nombre-padre" placeholder="Ej: Juan Pérez">
+</div>
+<div class="form-group">
+<label for="whatsapp-padre">WhatsApp del padre / madre *</label>
+<input type="tel" id="whatsapp-padre" placeholder="Ej: 11 1234-5678">
+</div>
+<div class="form-group">
+<label for="parentesco">¿Sos papá, mamá o tutor? *</label>
+<select id="parentesco">
+<option value="">Elegí...</option>
+<option value="Papá">Papá</option>
+<option value="Mamá">Mamá</option>
+<option value="Tutor/a">Tutor/a</option>
+</select>
+</div>
+<p style="font-size:0.9rem;color:#666;">Del hijo/a solo pedimos edad y datos generales, sin nombre, para cuidar al menor.</p>
+<div class="form-group">
+<label for="edad-menor">Edad del hijo/a *</label>
+<input type="number" id="edad-menor" placeholder="Ej: 8" min="2" max="17">
+</div>
+<div class="form-group">
+<label for="sexo-menor">¿Es nena o nene? *</label>
+<select id="sexo-menor">
+<option value="">Elegí...</option>
+<option value="Nena">Nena</option>
+<option value="Nene">Nene</option>
+<option value="Prefiero no decir">Prefiero no decir</option>
+</select>
+</div>
+</div>
+
+<div class="form-group">
+<label for="clase">¿Qué actividad te interesa? *</label>
+<select id="clase" required>
+<option value="">Elegí una...</option>
+<option value="Iniciación a la danza (desde 2 años)">Iniciación a la danza (desde 2 años)</option>
+<option value="Danza y juego (desde 4 años)">Danza y juego (desde 4 años)</option>
+<option value="Jazz infantil y juvenil">Jazz infantil y juvenil</option>
+<option value="Clásica infantil y juvenil">Clásica infantil y juvenil</option>
+<option value="Comedia musical infantil">Comedia musical infantil</option>
+<option value="Danzas árabes y juvenil">Danzas árabes y juvenil</option>
+<option value="Jazz contemporáneo">Jazz contemporáneo</option>
+<option value="Urbano kids (desde 3 años)">Urbano kids (desde 3 años)</option>
+<option value="Urbano infantil - adulto">Urbano infantil - adulto</option>
+<option value="Reggaetón infantil, pre juvenil y juvenil">Reggaetón infantil, pre juvenil y juvenil</option>
+<option value="Femme">Femme</option>
+<option value="Heels">Heels</option>
+<option value="Kpop (principiantes e intermedio)">Kpop (principiantes e intermedio)</option>
+<option value="Bachata">Bachata</option>
+<option value="Tango (principiante / intermedio)">Tango (principiante / intermedio)</option>
+<option value="Funcional">Funcional</option>
+<option value="Árabe">Árabe</option>
+<option value="Urbano">Urbano</option>
+<option value="Teatro">Teatro</option>
+<option value="Acro Bungee">Acro Bungee</option>
+<option value="Yoga">Yoga</option>
+<option value="Ritmos Latinos">Ritmos Latinos</option>
+<option value="Otra / Todavía no sé">Otra / Todavía no sé</option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="turno">¿En qué turno? *</label>
+<select id="turno" required>
+<option value="">Elegí...</option>
+<option value="Mañana">Mañana</option>
+<option value="Tarde">Tarde</option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="sede">¿En qué sede? *</label>
+<select id="sede" required>
+<option value="">Elegí una sede...</option>
+<option value="San Fernando - Hipólito Yrigoyen 1990">Sede San Fernando - Hipólito Yrigoyen 1990</option>
+<option value="Virreyes - Cordero 128">Sede Virreyes - Cordero 128</option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="categoria-edad">Categoría:</label>
+<input type="text" id="categoria-edad" placeholder="Se completa solo" readonly>
+</div>
+
+<button class="btn" type="submit">Enviar por WhatsApp <i class="fa-brands fa-whatsapp"></i></button>
+</form>
+</div>
+</section>
+
+<script>
+const tipo = document.getElementById("tipo");
+const bloqueAdulto = document.getElementById("bloque-adulto");
+const bloqueMenor = document.getElementById("bloque-menor");
+const categoriaInput = document.getElementById("categoria-edad");
+function categoriaPorEdad(edad){
+  if(isNaN(edad)) return "";
+  if(edad <= 9) return "Niño/a";
+  if(edad <= 19) return "Adolescente";
+  return "Adulto";
+}
+tipo.addEventListener("change", function(){
+  bloqueAdulto.style.display = this.value === "adulto" ? "block" : "none";
+  bloqueMenor.style.display = this.value === "menor" ? "block" : "none";
+  categoriaInput.value = "";
+});
+document.getElementById("edad-adulto").addEventListener("input", function(){
+  categoriaInput.value = categoriaPorEdad(parseInt(this.value));
+});
+document.getElementById("edad-menor").addEventListener("input", function(){
+  categoriaInput.value = categoriaPorEdad(parseInt(this.value));
+});
+document.getElementById("form-inscripcion").addEventListener("submit", function(e){
+  e.preventDefault();
+  let numero = "5491150108034";
+  let clase = document.getElementById("clase").value;
+  let turno = document.getElementById("turno").value;
+  let sede = document.getElementById("sede").value;
+  let categoria = categoriaInput.value;
+  let texto = "";
+  if(tipo.value === "adulto"){
+    let nombre = document.getElementById("nombre-adulto").value;
+    let wsp = document.getElementById("whatsapp-adulto").value;
+    let edad = document.getElementById("edad-adulto").value;
+    if(!nombre || !wsp || !edad || !clase || !turno || !sede){ alert("Completá todos los datos de adulto"); return; }
+    texto = `Hola! Me contacto desde la web.%0A%0A*INSCRIPCIÓN ADULTA*%0A` +
+      `Nombre: ${encodeURIComponent(nombre)}%0A` +
+      `WhatsApp: ${encodeURIComponent(wsp)}%0A` +
+      `Edad: ${encodeURIComponent(edad)} años (${encodeURIComponent(categoria)})%0A` +
+      `Actividad: ${encodeURIComponent(clase)}%0A` +
+      `Turno: ${encodeURIComponent(turno)}%0A` +
+      `Sede: ${encodeURIComponent(sede)}`;
+  } else if(tipo.value === "menor"){
+    let padre = document.getElementById("nombre-padre").value;
+    let wsp = document.getElementById("whatsapp-padre").value;
+    let parentesco = document.getElementById("parentesco").value;
+    let edad = document.getElementById("edad-menor").value;
+    let sexo = document.getElementById("sexo-menor").value;
+    if(!padre || !wsp || !parentesco || !edad || !sexo || !clase || !turno || !sede){ alert("Completá todos los datos"); return; }
+    texto = `Hola! Me contacto desde la web.%0A%0A*NUEVO INTERESADO MENOR*%0A` +
+      `${encodeURIComponent(parentesco)}: ${encodeURIComponent(padre)}%0A` +
+      `WhatsApp padre: ${encodeURIComponent(wsp)}%0A` +
+      `Hijo/a: ${encodeURIComponent(sexo)}, ${encodeURIComponent(edad)} años (${encodeURIComponent(categoria)})%0A` +
+      `Actividad: ${encodeURIComponent(clase)}%0A` +
+      `Turno: ${encodeURIComponent(turno)}%0A` +
+      `Sede: ${encodeURIComponent(sede)}%0A` +
+      `Sin nombre del menor por privacidad - tomar datos en entrevista`;
+  } else { alert("Elegí quién se inscribe"); return; }
+  window.open(`https://wa.me/${numero}?text=${texto}`, "_blank");
+  alert("¡Gracias! Te va a llegar el WhatsApp a Aldana para la entrevista.");
+});
+</script>
+</main>
+
+<section id="contact-info">
+<div class="box bg-primary"><i class="fa-solid fa-house-chimney-user fa-3x"></i><h3>Sedes</h3><p>San Fernando - Hipólito Yrigoyen 1990<br>Virreyes - Cordero 128</p></div>
+<div class="box bg-primary"><i class="fa-solid fa-phone fa-3x"></i><h3>WhatsApp</h3><p>11 5010-8034</p></div>
+<div class="box bg-primary"><i class="fa-solid fa-envelope fa-3x"></i><h3>Instagram</h3><p>@estudioaldanafigueroa</p></div>
+</section>
+
+<footer id="main-footer"><p>Estudio de Danzas Aldana Figueroa © 2026 - Todos los derechos reservados</p></footer>
+</body>
+</html>
